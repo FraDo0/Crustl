@@ -1,0 +1,4 @@
+# Windows MSVC builds: statically link the C runtime so crustl.exe has
+# ZERO external DLL dependencies — truly one-click portable.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

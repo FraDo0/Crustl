@@ -1,0 +1,17 @@
+*.db
+*.db-shm
+*.db-wal
+desktop.ini
+dist/
+.DS_Store
+.env
+.env.*
+*.log
+.next/
+node_modules/
+releases/
+sidecars/
+storage/
+target/
+Thumbs.db
+ui/out/

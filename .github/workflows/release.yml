@@ -1,0 +1,61 @@
+name: release
+
+# Push a v* tag → builds both platforms, attaches artifacts to a GitHub Release.
+# Developers and users never install anything; GitHub builds the Windows exe for you.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build web UI
+        working-directory: ui
+        run: bun install; bun --bun run build
+      - name: Build binary (static CRT via .cargo/config.toml)
+        run: cargo build --release
+      - name: Assemble portable dist
+        shell: pwsh
+        run: |
+          $dist = "crustl-windows-x64"
+          New-Item -ItemType Directory -Force "$dist\ui", "$dist\storage\cookies" | Out-Null
+          Copy-Item target\release\crustl.exe $dist\
+          Copy-Item ui\out\* $dist\ui\ -Recurse -Force
+          Invoke-WebRequest "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "$dist\yt-dlp.exe"
+          Set-Content "$dist\storage\cookies\PUT-COOKIES-HERE.txt" "Optional: drop Netscape cookies.txt here as instagram.txt / facebook.txt / x.txt."
+          Compress-Archive -Path $dist -DestinationPath "$dist.zip"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: crustl-windows-x64.zip
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build web UI
+        working-directory: ui
+        run: bun install && bun --bun run build
+      - name: Build binary
+        run: cargo build --release
+      - name: Assemble portable dist
+        run: |
+          mkdir -p crustl-linux-x64/ui crustl-linux-x64/storage/cookies
+          cp target/release/crustl crustl-linux-x64/
+          cp -r ui/out/* crustl-linux-x64/ui/
+          curl -sL -o crustl-linux-x64/yt-dlp "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux"
+          chmod +x crustl-linux-x64/yt-dlp
+          echo "Optional: drop Netscape cookies.txt here as instagram.txt / facebook.txt / x.txt." > crustl-linux-x64/storage/cookies/PUT-COOKIES-HERE.txt
+          tar -czf crustl-linux-x64.tar.gz crustl-linux-x64
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: crustl-linux-x64.tar.gz
