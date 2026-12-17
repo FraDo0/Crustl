@@ -9,6 +9,11 @@ since the last scrape.
 The Rust rewrite of [Crustl](../Crustl): a single portable binary (CLI + web UI), no Node,
 no Prisma, no server. See [PLAN.md](PLAN.md) for the architecture and roadmap.
 
+## Showcase
+
+![Crustl dashboard](docs/crustl-sample.png)
+*The tracker — account cards, live delta chips, and the metrics table. Also available in light mode.*
+
 ## Quick start
 
 ```bash
