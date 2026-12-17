@@ -6,6 +6,12 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build and attach artifacts to"
+        required: true
+        default: "v1.0.0"
 
 permissions:
   contents: write
@@ -34,6 +40,7 @@ jobs:
           Compress-Archive -Path $dist -DestinationPath "$dist.zip"
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: crustl-windows-x64.zip
 
   linux:
@@ -58,4 +65,5 @@ jobs:
           tar -czf crustl-linux-x64.tar.gz crustl-linux-x64
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: crustl-linux-x64.tar.gz
